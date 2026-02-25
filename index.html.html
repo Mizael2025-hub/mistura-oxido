@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Óxido</title>
+    <link rel="manifest" href="./manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-4 font-sans text-gray-800">
+    <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow-md mt-4">
+        <h1 class="text-xl font-bold mb-6 text-center text-gray-900">Correção de Óxido de Chumbo</h1>
+        
+        <div class="space-y-4">
+            <div>
+                <label for="targetWeight" class="block text-sm font-medium text-gray-700">Peso Total Desejado (kg)</label>
+                <input type="number" id="targetWeight" value="400" step="0.1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2 text-lg">
+            </div>
+
+            <div>
+                <label for="lowLeadPercent" class="block text-sm font-medium text-gray-700">Teor do Óxido Abaixo (%)</label>
+                <input type="number" id="lowLeadPercent" placeholder="Ex: 18.5" step="0.1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2 text-lg">
+            </div>
+
+            <div>
+                <label for="highLeadPercent" class="block text-sm font-medium text-gray-700">Teor do Óxido Bom (%)</label>
+                <input type="number" id="highLeadPercent" placeholder="Ex: 26.0" step="0.1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2 text-lg">
+            </div>
+
+            <div>
+                <label for="targetLeadPercent" class="block text-sm font-medium text-gray-700">Teor Alvo Desejado (%)</label>
+                <input type="number" id="targetLeadPercent" value="22.5" step="0.1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2 text-lg">
+            </div>
+
+            <button onclick="calculateProportions()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded focus:outline-none focus:shadow-outline text-lg mt-4">
+                Calcular Mistura
+            </button>
+        </div>
+
+        <div id="errorAlert" class="hidden mt-6 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded" role="alert">
+        </div>
+
+        <div id="resultDisplay" class="hidden mt-6 bg-gray-50 border border-gray-200 p-4 rounded-lg">
+        </div>
+    </div>
+
+    <script>
+        function calculateProportions() {
+            const errorDiv = document.getElementById('errorAlert');
+            const resultDiv = document.getElementById('resultDisplay');
+
+            errorDiv.classList.add('hidden');
+            errorDiv.innerText = '';
+            resultDiv.classList.add('hidden');
+            resultDiv.innerHTML = '';
+
+            try {
+                const targetWeight = parseFloat(document.getElementById('targetWeight').value);
+                const lowLeadPercent = parseFloat(document.getElementById('lowLeadPercent').value);
+                const highLeadPercent = parseFloat(document.getElementById('highLeadPercent').value);
+                const targetLeadPercent = parseFloat(document.getElementById('targetLeadPercent').value);
+
+                if (isNaN(targetWeight) || isNaN(lowLeadPercent) || isNaN(highLeadPercent) || isNaN(targetLeadPercent)) {
+                    throw new Error("Todos os campos devem ser preenchidos com valores numéricos válidos.");
+                }
+
+                if (targetWeight <= 0) {
+                    throw new Error("O peso total deve ser maior que zero.");
+                }
+
+                if (targetLeadPercent <= lowLeadPercent || targetLeadPercent >= highLeadPercent) {
+                    throw new Error("O 'Teor Alvo' (" + targetLeadPercent + "%) deve estar estritamente entre o 'Teor Abaixo' (" + lowLeadPercent + "%) e o 'Teor de Correção' (" + highLeadPercent + "%).");
+                }
+
+                const lowLeadWeight = targetWeight * ((highLeadPercent - targetLeadPercent) / (highLeadPercent - lowLeadPercent));
+                const highLeadWeight = targetWeight - lowLeadWeight;
+
+                resultDiv.innerHTML = `
+                    <h3 class="font-bold text-lg mb-3 text-gray-800 border-b pb-2">Valores para a Mistura:</h3>
+                    <div class="space-y-2">
+                        <p class="text-gray-700 text-lg">Óxido Abaixo (<span class="font-semibold">${lowLeadPercent}%</span>): <br>
+                        <span class="font-bold text-blue-600 text-xl">${lowLeadWeight.toFixed(1)} kg</span></p>
+                        
+                        <p class="text-gray-700 text-lg mt-3">Óxido Bom (<span class="font-semibold">${highLeadPercent}%</span>): <br>
+                        <span class="font-bold text-green-600 text-xl">${highLeadWeight.toFixed(1)} kg</span></p>
+                    </div>
+                `;
+                resultDiv.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("[Erro de Cálculo]:", error.message, error.stack);
+                errorDiv.innerText = error.message;
+                errorDiv.classList.remove('hidden');
+                alert("Erro: " + error.message);
+            }
+        }
+
+        // --- REGISTRO DO SERVICE WORKER (PWA) ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker registrado!'))
+                    .catch(err => console.error('Erro ao registrar SW:', err));
+            });
+        }
+    </script>
+</body>
+</html>

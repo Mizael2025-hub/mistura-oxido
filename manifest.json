@@ -1,0 +1,16 @@
+{
+  "name": "Calculadora de Óxido",
+  "short_name": "OxidoCalc",
+  "description": "Cálculo de mistura de óxido de chumbo",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1006/1006555.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
